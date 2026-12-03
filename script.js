@@ -1,13 +1,15 @@
 const menuToggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('#site-nav');
-menuToggle.addEventListener('click', () => {
-  const isOpen = nav.classList.toggle('open');
-  menuToggle.setAttribute('aria-expanded', String(isOpen));
-});
-nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-  nav.classList.remove('open');
-  menuToggle.setAttribute('aria-expanded', 'false');
-}));
+if (menuToggle && nav) {
+  menuToggle.addEventListener('click', () => {
+    const isOpen = nav.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+  });
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+    nav.classList.remove('open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+  }));
+}
 
 const filters = document.querySelectorAll('.filter');
 const projects = document.querySelectorAll('.project-card');
@@ -38,8 +40,49 @@ if ('IntersectionObserver' in window) {
 }
 
 const backTop = document.querySelector('.back-top');
-window.addEventListener('scroll', () => {
-  backTop.classList.toggle('visible', window.scrollY > 600);
-}, { passive: true });
-backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-document.querySelector('#year').textContent = new Date().getFullYear();
+if (backTop) {
+  window.addEventListener('scroll', () => {
+    backTop.classList.toggle('visible', window.scrollY > 600);
+  }, { passive: true });
+  backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+}
+
+const year = document.querySelector('#year');
+if (year) year.textContent = new Date().getFullYear();
+
+const enquiryForm = document.querySelector('#enquiry-form');
+if (enquiryForm) {
+  const serviceSelect = document.querySelector('#enquiry-service');
+  const enquiryStatus = document.querySelector('#enquiry-status');
+
+  document.querySelectorAll('.service-select').forEach(link => {
+    link.addEventListener('click', () => {
+      if (serviceSelect && link.dataset.service) {
+        serviceSelect.value = link.dataset.service;
+      }
+    });
+  });
+
+  enquiryForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const formData = new FormData(enquiryForm);
+    const name = String(formData.get('name') || '').trim();
+    const email = String(formData.get('email') || '').trim();
+    const service = String(formData.get('service') || '').trim();
+    const message = String(formData.get('message') || '').trim();
+    const subject = `CreatewithHarry enquiry: ${service}`;
+    const body = [
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Service: ${service}`,
+      '',
+      message
+    ].join('\n');
+
+    if (enquiryStatus) {
+      enquiryStatus.textContent = 'Opening an email draft to harry@createwithharry.com. Nothing is sent until you send it.';
+    }
+
+    window.location.href = `mailto:harry@createwithharry.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+}
